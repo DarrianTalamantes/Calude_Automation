@@ -1,15 +1,22 @@
 #!/usr/bin/env python
-"""Resume / cover letter generator: command line entry point.
+"""Resume / cover letter generator.
 
-    python generator/jobgen.py new "Acme" "Data Scientist" [--link URL]  # file to paste a posting into
-    python generator/jobgen.py sources                           # all examples (CV, resumes, letters) as text
-    python generator/jobgen.py text  <file.docx>                 # dump a .docx as spec text
-    python generator/jobgen.py build --company Acme --role "Data Scientist" \
-        [--resume-spec R.md] [--cover-spec C.md] [--resume-template X.docx] \
-        [--cover-template Y.docx] [--no-pdf]
-    python generator/jobgen.py track --job "Acme Data Scientist" --link URL [--date 2026-12-07]
+QUICK START (from the project folder, in Git Bash):
+    python generator/jobgen.py
+        Asks for the company, role and job link, then lets you paste the job
+        description. It saves it and prints the /apply command to run in Claude Code.
 
-Paths are relative to the repo root (the folder above generator/).
+ALL COMMANDS (anything you leave out is asked for):
+    python generator/jobgen.py new ["Acme"] ["Data Scientist"] [--link URL]
+                                         save a job description (same as no command)
+    python generator/jobgen.py track [--job "Acme Data Scientist"] [--link URL] [--date 2026-12-07]
+                                         add a submitted application to Applied_Jobs.xlsx
+    python generator/jobgen.py build --company Acme --role "Data Scientist"
+                               --resume-spec R.md --cover-spec C.md [--no-pdf]
+                                         make .docx + .pdf (normally run by /apply)
+    python generator/jobgen.py sources   print the CV, resumes and cover letters as text
+    python generator/jobgen.py text F.docx
+                                         print one .docx as text
 """
 
 import argparse
@@ -81,21 +88,68 @@ def cmd_sources(args):
         print(docx_builder.to_text(f))
 
 
+def ask(prompt, default=None, required=True):
+    """Ask a question in the terminal. Enter keeps the default (or skips if optional)."""
+    hint = f" [{default}]" if default else (" (Enter to skip)" if not required else "")
+    while True:
+        try:
+            answer = input(f"{prompt}{hint}: ").strip()
+        except EOFError:
+            answer = ""
+        if answer:
+            return answer
+        if default is not None:
+            return default
+        if not required:
+            return ""
+        print("  This one is needed.")
+
+
+def read_pasted_text():
+    """Read a pasted block until a line that is just END. Returns "" if the user types N."""
+    print("\nPaste the job description below, then type END on its own line and press Enter.")
+    print("(Or type N and press Enter to open Notepad instead.)")
+    lines = []
+    while True:
+        try:
+            line = input()
+        except EOFError:
+            break
+        if line.strip() == "END":
+            break
+        if not lines and line.strip().upper() == "N":
+            return ""
+        if lines or line.strip():  # skip blank lines before the posting starts
+            lines.append(line)
+    return "\n".join(lines).strip()
+
+
 def cmd_new(args):
-    """Create a job description file to paste a posting into, and open it."""
+    """Save a job description: ask for whatever was not given on the command line."""
+    company = args.company or ask("Company")
+    role = args.role or ask("Role / job title")
+    link = args.link if args.link is not None else ask("Job link", required=False)
+    posting = "" if args.no_paste else read_pasted_text()
+
     JOBS_DIR.mkdir(exist_ok=True)
-    path = unique(JOBS_DIR / f"{slug(args.company)}_{slug(args.role)}.txt")
+    path = unique(JOBS_DIR / f"{slug(company)}_{slug(role)}.txt")
     path.write_text(
-        f"Company: {args.company}\nRole: {args.role}\nLink: {args.link}\n"
-        "----- paste the job description below this line -----\n\n",
+        f"Company: {company}\nRole: {role}\nLink: {link}\n"
+        "----- paste the job description below this line -----\n\n" + posting + "\n",
         encoding="utf-8")
-    print(f"Created {path.relative_to(ROOT).as_posix()}")
-    print(f"Paste the posting, save, then in Claude Code run: /apply {path.relative_to(ROOT).as_posix()}")
-    if not args.no_open and hasattr(os, "startfile"):
-        os.startfile(path)  # opens in the default .txt editor (Notepad)
+    rel = path.relative_to(ROOT).as_posix()
+    print(f"\nSaved {rel}")
+    if not posting:
+        print("Paste the posting into the file that opens and save it.")
+        if not args.no_open and hasattr(os, "startfile"):
+            os.startfile(path)  # opens in the default .txt editor (Notepad)
+    print("\nNext, in Claude Code run:\n")
+    print(f"    /apply {rel}\n")
 
 
 def cmd_build(args):
+    args.company = args.company or ask("Company")
+    args.role = args.role or ask("Role / job title")
     year = dt.date.today().year
     company, role = slug(args.company), slug(args.role)
     made = []
@@ -123,6 +177,9 @@ def cmd_build(args):
 
 
 def cmd_track(args):
+    args.job = args.job or ask('Job (as it should appear in the tracker, e.g. "Acme Data Scientist")')
+    if args.link is None:
+        args.link = ask("Job link", required=False)
     when = dt.date.fromisoformat(args.date) if args.date else None
     try:
         row, msg = tracker.add_application(resolve(args.tracker), args.job, args.link or "",
@@ -133,9 +190,9 @@ def cmd_track(args):
 
 
 def main():
-    sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
-    ap =argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)  # Windows consoles default to cp1252
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", metavar="command")
 
     t = sub.add_parser("text", help="print a .docx as spec text")
     t.add_argument("file")
@@ -144,16 +201,17 @@ def main():
     s = sub.add_parser("sources", help="print all example resumes, the CV and cover letters as text")
     s.set_defaults(func=cmd_sources)
 
-    n = sub.add_parser("new", help="create a job description file to paste a posting into")
-    n.add_argument("company")
-    n.add_argument("role")
-    n.add_argument("--link", default="")
-    n.add_argument("--no-open", action="store_true", help="don't open it in Notepad")
+    n = sub.add_parser("new", help="save a job description (asks for anything left out)")
+    n.add_argument("company", nargs="?")
+    n.add_argument("role", nargs="?")
+    n.add_argument("--link", default=None)
+    n.add_argument("--no-paste", action="store_true", help="skip pasting; just open Notepad")
+    n.add_argument("--no-open", action="store_true", help="don't open Notepad")
     n.set_defaults(func=cmd_new)
 
     b = sub.add_parser("build", help="build resume and/or cover letter (.docx + .pdf)")
-    b.add_argument("--company", required=True)
-    b.add_argument("--role", required=True)
+    b.add_argument("--company")
+    b.add_argument("--role")
     b.add_argument("--resume-spec")
     b.add_argument("--cover-spec")
     b.add_argument("--resume-template")
@@ -162,15 +220,19 @@ def main():
     b.set_defaults(func=cmd_build)
 
     k = sub.add_parser("track", help="add a row to the Excel tracker")
-    k.add_argument("--job", required=True, help='e.g. "Acme Data Scientist"')
-    k.add_argument("--link", default="")
+    k.add_argument("--job", help='e.g. "Acme Data Scientist"')
+    k.add_argument("--link", default=None)
     k.add_argument("--date", help="submitted date YYYY-MM-DD (default today)")
     k.add_argument("--tracker", default=str(TRACKER))
     k.add_argument("--dry-run", action="store_true")
     k.set_defaults(func=cmd_track)
 
-    args = ap.parse_args()
-    args.func(args)
+    argv = sys.argv[1:] or ["new"]  # no command: start the guided "new job" questions
+    args = ap.parse_args(argv)
+    try:
+        args.func(args)
+    except KeyboardInterrupt:
+        sys.exit("\nCancelled.")
 
 
 if __name__ == "__main__":
