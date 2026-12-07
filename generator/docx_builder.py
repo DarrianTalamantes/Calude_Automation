@@ -196,9 +196,29 @@ def build(template_path, spec_text, out_path, kind):
     if not items:
         raise SystemExit("The spec is empty: nothing to build.")
     tpl.clear_body()
-    for k, text in items:
-        tpl.add(k, text)
+    paras = [tpl.add(k, text) for k, text in items]
+    if kind == "cover":
+        # Only body paragraphs get the template's first-line indent: the greeting
+        # and the short sign-off lines ("Best," and the name) start at the margin.
+        edges = paras[:1]
+        for p in reversed(paras[1:]):
+            if len(p.text) > 60:
+                break
+            edges.append(p)
+        for p in edges:
+            _no_first_line_indent(p)
     tpl.save(out_path)
+
+
+def _no_first_line_indent(para):
+    ppr = para._p.find(qn("w:pPr"))
+    ind = ppr.find(qn("w:ind")) if ppr is not None else None
+    if ind is None:
+        return
+    for attr in ("w:firstLine", "w:firstLineChars", "w:hanging", "w:hangingChars"):
+        ind.attrib.pop(qn(attr), None)
+    if not ind.attrib:
+        ppr.remove(ind)
 
 
 def to_text(path):
