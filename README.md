@@ -25,3 +25,29 @@ on one line, for example `python generator/jobgen.py new "Acme" "Data Scientist"
 
 Output names: `Resume_<year>_<Company>_<Role>_Darrian_Talamantes.docx/.pdf` and
 `Cover_Letter_<year>_<Company>_<Role>.docx/.pdf`. A `_v2` suffix is added instead of overwriting.
+
+## Job finder
+
+Searches job boards for roles that fit the CV, scores each one, and lists strong matches and
+long shots in a spreadsheet. Code is in `job_finder/`; results go to `Data/Job_Matches/` (never committed).
+
+Sources: the public Greenhouse, Lever and Ashby boards of the companies in `job_finder/companies.toml`,
+Science Careers and Nature Careers feeds, and the USAJobs and Adzuna APIs (both need a free key).
+LinkedIn and Indeed are not searched because their terms forbid automated searching.
+
+### Cheat sheet (Git Bash, from this folder)
+
+1. **First time only:** `python job_finder/find_jobs.py keys` explains how to get the free USAJobs and
+   Adzuna keys and saves them in `Data/job_finder_keys.toml`. The search works without them, just with fewer jobs.
+2. **Search:** `python job_finder/find_jobs.py` and pick 1. It opens `Data/Job_Matches/matches_<date>.xlsx`:
+   the **Strong** tab has scores of 70 and up, **Long shots** has 45 to 69 plus postdoc and policy roles.
+   Jobs already in `Applied_Jobs.xlsx`, or shown in an earlier search, are left out.
+3. **Make the documents:** `python job_finder/find_jobs.py pick 7` (the `#` column) saves the posting to
+   `Data/Job_Descriptions/` and prints the `/apply ...` line to run in Claude Code.
+
+Or, in Claude Code, run `/findjobs`: Claude runs the search, reads the top postings, tells you which are
+worth it and why, and goes straight into `/apply` for the one you pick.
+
+Settings: `job_finder/settings.toml` (US only, no Alabama or Louisiana, no senior or faculty roles,
+score cutoffs, search words), `job_finder/profile.toml` (skills and weights used for scoring), and
+`job_finder/companies.toml` (add one with `python job_finder/find_jobs.py add-company "Name"`).

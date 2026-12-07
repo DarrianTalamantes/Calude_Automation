@@ -1,0 +1,70 @@
+# Companies whose job boards are searched on every run.
+# Each line is   name = "board:slug"   where board is greenhouse, lever or ashby.
+# The slug is the last part of the company's job-board address, for example
+#   boards.greenhouse.io/ohalogenetics   ->  "greenhouse:ohalogenetics"
+#   jobs.lever.co/pairwise               ->  "lever:pairwise"
+#   jobs.ashbyhq.com/insitro             ->  "ashby:insitro"
+# Easiest way to add one: python job_finder/find_jobs.py add-company "Company name"
+# (it looks the company up on all three boards and adds the line for you).
+#
+# Big employers (Illumina, Corteva, Bayer, universities, government) use other systems;
+# they are covered by the Adzuna, USAJobs and Science/Nature Careers searches instead.
+
+[plant_ag]
+"Ohalo Genetics" = "greenhouse:ohalogenetics"
+"Pairwise" = "lever:pairwise"
+"Pivot Bio" = "greenhouse:pivotbio"
+"Sound Agriculture" = "greenhouse:soundagriculture"
+"Nitricity" = "greenhouse:nitricity"
+"Colossal Biosciences" = "greenhouse:colossalbiosciences"
+
+[genomics_tools]
+"Element Biosciences" = "greenhouse:elementbiosciences"
+"Ultima Genomics" = "greenhouse:ultimagenomics"
+"Singular Genomics" = "greenhouse:singulargenomics"
+"Twist Bioscience" = "greenhouse:twistbioscience"
+"Parse Biosciences" = "greenhouse:parsebiosciences"
+"Seer" = "greenhouse:seer"
+"LatchBio" = "ashby:latchbio"
+"Benchling" = "ashby:benchling"
+"Asimov" = "ashby:asimov"
+"Ginkgo Bioworks" = "greenhouse:ginkgobioworks"
+
+[genetics_diagnostics]
+"Genomics" = "ashby:genomics"
+"Natera" = "greenhouse:natera"
+"Freenome" = "greenhouse:freenome"
+"Veracyte" = "greenhouse:veracyte"
+"GeneDx" = "greenhouse:genedx"
+"BillionToOne" = "greenhouse:billiontoone"
+
+[biotech_research]
+"Arc Institute" = "greenhouse:arcinstitute"
+"Arcadia Science" = "greenhouse:arcadiascience"
+"Altos Labs" = "greenhouse:altoslabs"
+"NewLimit" = "greenhouse:newlimit"
+"Recursion" = "greenhouse:recursionpharmaceuticals"
+"insitro" = "ashby:insitro"
+"Generate Biomedicines" = "greenhouse:generatebiomedicines"
+"Profluent" = "greenhouse:profluent"
+"Isomorphic Labs" = "greenhouse:isomorphiclabs"
+"Xaira Therapeutics" = "greenhouse:xairatherapeutics"
+"Chai Discovery" = "ashby:chaidiscovery"
+"Inceptive" = "greenhouse:inceptive"
+"Absci" = "ashby:absci"
+"Enveda" = "lever:enveda"
+"Lila Sciences" = "greenhouse:lilasciences"
+"Manifold Bio" = "greenhouse:manifoldbio"
+"Octant Bio" = "greenhouse:octantbio"
+"Noetik" = "greenhouse:noetik"
+"Eikon Therapeutics" = "greenhouse:eikontherapeutics"
+"Owkin" = "ashby:owkin"
+"PathAI" = "greenhouse:pathai"
+"Valo Health" = "greenhouse:valohealth"
+"Verve Therapeutics" = "greenhouse:verve"
+"Prime Medicine" = "greenhouse:primemedicine"
+"Tessera Therapeutics" = "greenhouse:tesseratherapeutics"
+"Arsenal Bio" = "lever:arsenalbio"
+
+[added]
+# Companies added with "find_jobs.py add-company" go here.

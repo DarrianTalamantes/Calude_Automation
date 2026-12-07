@@ -1,0 +1,198 @@
+# What makes a job a good match for Darrian. Built from the 2026 CV and resumes.
+#
+# Each entry: label (shown in the results), weight (points), match (words to look for).
+# Matching ignores case (except the single letter "R") and whole words only; a * at the end matches any ending,
+# so "genomic*" finds genomic, genomics. Edit weights to change what rises to the top.
+
+# ----- Job titles -----
+# Title points: the best-matching group counts (only one).
+# "long_shot = true": when this is the best-matching group, the job goes on the Long shots tab.
+# "always_long_shot = true": any job whose title matches it goes on the Long shots tab
+#   (so "Postdoctoral Fellow, Bioinformatics" is a long shot even though it matches Bioinformatics).
+[[titles]]
+label = "Bioinformatics"
+points = 35
+match = ["bioinformatic*", "computational biolog*", "computational genomic*", "genomic data scien*",
+         "statistical genetic*", "quantitative genetic*", "computational genetic*", "genome scien*"]
+
+[[titles]]
+label = "Genomics / genetics"
+points = 32
+match = ["genomic*", "genetic*", "geneticist", "plant breed*", "crop scien*", "plant scien*",
+         "computational scien*", "plant patholog*", "mycolog*", "microbiolog*"]
+
+[[titles]]
+label = "Scientist"
+points = 20
+match = ["scientist", "research scientist", "data scientist", "investigator", "researcher"]
+
+[[titles]]
+label = "Postdoc"
+points = 25
+always_long_shot = true
+match = ["postdoc*", "post-doc*", "postdoctoral", "post doctoral"]
+
+[[titles]]
+label = "Science policy"
+points = 25
+always_long_shot = true
+match = ["policy", "government affairs", "legislative", "regulatory affairs", "program analyst",
+         "program officer", "science advisor", "fellowship"]
+
+[[titles]]
+label = "Science-adjacent"
+points = 15
+long_shot = true
+match = ["field application*", "application* scientist", "medical science liaison", "scientific liaison",
+         "science communicat*", "science writer", "outreach", "machine learning", "data analyst",
+         "data engineer", "curator", "biocurator", "technical support scien*", "product scientist",
+         "sales specialist", "account manager"]
+
+# ----- Skills and topics in the posting -----
+# All matches add up (capped by max_skill_points).
+[skill_scoring]
+max_skill_points = 55
+
+[[skills]]
+label = "GWAS"
+weight = 10
+match = ["gwas", "genome-wide association*", "association mapping", "qtl", "trait mapping"]
+
+[[skills]]
+label = "Variant calling / SNPs"
+weight = 8
+match = ["variant call*", "variant discovery", "snp*", "snv*", "genotyp*", "k-mer*", "kmer*", "gatk"]
+
+[[skills]]
+label = "RNA-seq / expression"
+weight = 7
+match = ["rna-seq", "rnaseq", "transcriptom*", "differential expression", "gene expression"]
+
+[[skills]]
+label = "NGS / sequencing data"
+weight = 7
+match = ["ngs", "next-generation sequencing", "next generation sequencing", "sequencing data",
+         "high-throughput sequencing", "whole genome sequencing", "wgs", "dna-seq"]
+
+[[skills]]
+label = "Omics"
+weight = 5
+match = ["multi-omic*", "multiomic*", "omics", "genomics", "metagenom*", "proteomic*", "metabolomic*"]
+
+[[skills]]
+label = "Snakemake"
+weight = 8
+match = ["snakemake", "workflow manag*"]
+
+[[skills]]
+label = "Analysis pipelines"
+weight = 4
+match = ["pipeline development", "analysis pipeline*", "bioinformatics pipeline*", "data pipeline*",
+         "reproducib*"]
+
+[[skills]]
+label = "Python"
+weight = 6
+match = ["python"]
+
+[[skills]]
+label = "R"
+weight = 5
+match = ["R", "rstudio", "bioconductor", "r shiny", "shiny", "tidyverse"]
+
+[[skills]]
+label = "Bash / Linux"
+weight = 4
+match = ["bash", "linux", "unix", "shell scripting"]
+
+[[skills]]
+label = "HPC / cloud"
+weight = 5
+match = ["hpc", "high-performance comput*", "high performance comput*", "slurm", "cluster comput*",
+         "cloud comput*", "aws", "google cloud", "gcp"]
+
+[[skills]]
+label = "Statistics / ML"
+weight = 5
+match = ["statistic*", "machine learning", "mixed model*", "regression"]
+
+[[skills]]
+label = "Plants / crops"
+weight = 9
+match = ["plant*", "crop*", "agricultur*", "agronom*", "maize", "corn", "wheat", "soybean*",
+         "rice", "grass*", "forage", "breeding", "ag-tech", "agtech", "agbio*"]
+
+[[skills]]
+label = "Fungi / microbes"
+weight = 8
+match = ["fung*", "endophyte*", "mycolog*", "pathogen*", "microb*", "microbiom*", "symbio*"]
+
+[[skills]]
+label = "Population / quantitative genetics"
+weight = 7
+match = ["population genetic*", "quantitative genetic*", "genomic selection", "genomic prediction",
+         "heritabilit*", "phenotyp*", "germplasm"]
+
+[[skills]]
+label = "Molecular lab (qPCR etc.)"
+weight = 3
+match = ["qpcr", "pcr", "dna extraction", "opentrons", "liquid handl*"]
+
+[[skills]]
+label = "Data visualization"
+weight = 3
+match = ["visualiz*", "igv", "plotly", "dashboard*"]
+
+[[skills]]
+label = "Git / version control"
+weight = 2
+match = ["git", "github", "version control"]
+
+[[skills]]
+label = "Science communication / policy"
+weight = 3
+match = ["science communication", "public speaking", "science policy", "stakeholder*", "outreach"]
+
+[[skills]]
+label = "PhD"
+weight = 8
+match = ["phd", "ph.d", "ph. d", "doctorate", "doctoral degree"]
+
+# ----- Gaps: things the posting asks for that Darrian lacks or is light on -----
+# Each one found takes points off and is listed in the Gaps column.
+[[gaps]]
+label = "MD / clinical license"
+weight = 20
+match = ["md required", "m.d. required", "medical degree", "pharmd", "board certif*", "clinical licens*",
+         "registered nurse", "rn license"]
+
+[[gaps]]
+label = "Single-cell"
+weight = 4
+match = ["single-cell", "single cell", "scrna*", "spatial transcriptom*"]
+
+[[gaps]]
+label = "Nextflow"
+weight = 3
+match = ["nextflow", "wdl", "cromwell"]
+
+[[gaps]]
+label = "Deep learning"
+weight = 4
+match = ["deep learning", "pytorch", "tensorflow", "large language model*", "llm*", "transformer*"]
+
+[[gaps]]
+label = "Software engineering stack"
+weight = 4
+match = ["c++", "java", "rust", "golang", "kubernetes", "docker", "terraform", "spark", "sql"]
+
+[[gaps]]
+label = "Clinical / oncology domain"
+weight = 3
+match = ["clinical trial*", "oncology", "tumor*", "cancer", "clia", "cap-accredited", "hipaa"]
+
+# Title words that mean the job is below PhD level (points off, still shown).
+[below_level]
+weight = 15
+match = ["technician", "research associate", "lab assistant", "intern", "internship", "co-op",
+         "student", "specialist i", "associate i"]

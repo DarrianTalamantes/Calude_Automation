@@ -1,0 +1,48 @@
+# Where and what the job finder searches. Edit freely; lines starting with # are notes.
+
+[filters]
+country = "US"                              # only jobs in the United States (or US-remote)
+excluded_states = ["Alabama", "Louisiana"]  # jobs only located in these states are dropped
+skip_senior = true                          # drop Senior / Sr. / Staff / Lead / Principal / Director / Head / VP titles
+# Jobs whose title contains any of these are dropped (teaching and faculty jobs are left out).
+skip_titles = ["professor", "faculty", "department chair", "lecturer", "instructor", "tenure",
+               "dean", "clinical laboratory scientist", "clinical lab scientist", "genetic counselor"]
+max_days_old = 30   # ignore older postings from the search sites (company boards only list open jobs, so those are kept)
+show_seen = false                           # false: hide jobs already shown in an earlier search
+
+[scores]
+strong = 70     # score of 70+ goes on the "Strong" tab
+long_shot = 45  # 45 to 69 goes on the "Long shots" tab; lower is left out
+
+# Search words sent to the keyword-search sources (USAJobs, Adzuna, Science and Nature Careers).
+# The company job boards in companies.toml are always read in full and scored, so they
+# need no search words.
+[search]
+queries = [
+  "bioinformatics",
+  "bioinformatician",
+  "computational biology",
+  "genomics scientist",
+  "plant genomics",
+  "quantitative genetics",
+  "statistical genetics",
+  "GWAS",
+  "plant breeding data",
+  "crop genetics",
+  "fungal genomics",
+  "microbial genomics",
+  "computational scientist biology",
+  "postdoctoral bioinformatics",
+  "postdoctoral genomics",
+  "science policy",
+  "science policy fellow",
+]
+# Fewer words for the RSS feeds (they are slower and overlap a lot).
+rss_queries = ["bioinformatics", "genomics", "computational biology", "plant genetics", "science policy"]
+
+[sources]
+companies = true     # Greenhouse / Lever / Ashby boards in companies.toml (no key needed)
+science_careers = true   # Science Careers RSS (no key needed)
+nature_careers = true    # Nature Careers RSS (no key needed)
+usajobs = true       # needs a free key: see "python job_finder/find_jobs.py keys"
+adzuna = true        # needs a free key: see "python job_finder/find_jobs.py keys"
