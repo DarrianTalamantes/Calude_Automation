@@ -23,6 +23,10 @@ Setup (once): `python -m pip install -r generator/requirements.txt`. PDF export 
 Forgot something? `python generator/jobgen.py --help`. Any command can also take its answers
 on one line, for example `python generator/jobgen.py new "Acme" "Data Scientist" --link https://...`.
 
+Skills default: PyTorch and TensorFlow go in a separate **Familiar with** line, backed by the Hatch Hackathon
+project line, and are left off for roles where machine learning is central. Extra facts that are not in the CV
+can go in a `.md` note in `Data/Resume_Examples/`; `/apply` reads it as a source.
+
 Output names: `Resume_<year>_<Company>_<Role>_Darrian_Talamantes.docx/.pdf` and
 `Cover_Letter_<year>_<Company>_<Role>.docx/.pdf`. A `_v2` suffix is added instead of overwriting.
 

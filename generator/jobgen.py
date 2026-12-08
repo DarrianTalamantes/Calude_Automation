@@ -14,7 +14,7 @@ ALL COMMANDS (anything you leave out is asked for):
     python generator/jobgen.py build --company Acme --role "Data Scientist"
                                --resume-spec R.md --cover-spec C.md [--no-pdf]
                                          make .docx + .pdf (normally run by /apply)
-    python generator/jobgen.py sources   print the CV, resumes and cover letters as text
+    python generator/jobgen.py sources   print the CV, resumes, cover letters and notes as text
     python generator/jobgen.py text F.docx
                                          print one .docx as text
 """
@@ -79,13 +79,31 @@ def cmd_text(args):
 
 
 def cmd_sources(args):
-    """Print every example resume, CV and cover letter as text: the pool of real experience."""
+    """Print every example resume, CV, cover letter and note as text: the pool of real experience.
+
+    Notes are .md or .txt files in Data/Resume_Examples/ (for example a project that is not in the CV yet).
+    """
     files = sorted((DATA / "Resume_Examples").glob("*.docx")) + \
         sorted((DATA / "Cover_Letter_Examples").glob("*.docx"))
     files = [f for f in files if not f.name.startswith("~$")]
     for f in files:
         print(f"\n===== {f.relative_to(ROOT).as_posix()} =====")
         print(docx_builder.to_text(f))
+    notes = sorted((DATA / "Resume_Examples").glob("*.md")) + sorted((DATA / "Resume_Examples").glob("*.txt"))
+    for f in notes:
+        print(f"\n===== {f.relative_to(ROOT).as_posix()} (notes) =====")
+        print(f.read_text(encoding="utf-8").strip())
+
+
+FAMILIAR_ONLY = ("pytorch", "tensorflow")  # tools that belong only in the "Familiar with" skills line
+
+
+def check_skills(spec_text):
+    """Warn when a familiar-only tool sits in a core skills line instead of "Familiar with"."""
+    for line in spec_text.splitlines():
+        low = line.lower()
+        if line.startswith("+ ") and "familiar with" not in low and any(t in low for t in FAMILIAR_ONLY):
+            print(f"  note: PyTorch/TensorFlow belong in the \"Familiar with\" skills line, not: {line.strip()}")
 
 
 def ask(prompt, default=None, required=True):
@@ -163,6 +181,8 @@ def cmd_build(args):
         if not spec:
             continue
         spec_text = resolve(spec).read_text(encoding="utf-8")
+        if kind == "resume":
+            check_skills(spec_text)
         out.parent.mkdir(exist_ok=True)
         out = unique(out)
         docx_builder.build(resolve(template), spec_text, out, kind)
