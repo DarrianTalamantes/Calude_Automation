@@ -151,6 +151,13 @@ solid solution solutions solve solving space specific speak strong strengthen su
 successfully support supported supporting team teams technical thank thanks thoroughly time today
 tool tools track translate translating understand understanding unique use used useful using value
 valuable variety various way ways welcome wide work worked working works world write writing year years
+
+alongside answer answered answering began begin behind bring brought came come comes completed constant
+decide decided deepen draw drawing drawn drew early easier exactly full fuller gave get gets getting give
+given gives go goes going gone got ground keep keeping kept knew know known lesson lessons mean means meant
+meet met messy outside paper papers raw relate relates rested school shape shaped shapes sit sits span
+spans spanning spend spent step steps sure taught teach teaching together took turn turned turning turns
+understood went wrote written
 """.split())
 
 WORD_RE = re.compile(r"[A-Za-z][A-Za-z'’\-]*[A-Za-z]|[A-Za-z]")
