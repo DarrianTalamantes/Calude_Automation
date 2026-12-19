@@ -24,7 +24,8 @@ Forgot something? `python generator/jobgen.py --help`. Any command can also take
 on one line, for example `python generator/jobgen.py new "Acme" "Data Scientist" --link https://...`.
 
 Skills default: PyTorch and TensorFlow go in a separate **Familiar with** line, backed by the Hatch Hackathon
-project line, and are left off for roles where machine learning is central. Extra facts that are not in the CV
+project line, and are left off for roles where machine learning is central. SQL goes on that line too, and is never
+claimed in a bullet or cover letter. Extra facts that are not in the CV
 can go in a `.md` note in `Data/Resume_Examples/`; `/apply` reads it as a source.
 
 Output names: `Resume_<year>_<Company>_<Role>_Darrian_Talamantes.docx/.pdf` and

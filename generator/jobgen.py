@@ -95,7 +95,7 @@ def cmd_sources(args):
         print(f.read_text(encoding="utf-8").strip())
 
 
-FAMILIAR_ONLY = ("pytorch", "tensorflow")  # tools that belong only in the "Familiar with" skills line
+FAMILIAR_ONLY = ("pytorch", "tensorflow", "sql")  # tools that belong only in the "Familiar with" skills line
 
 
 def check_skills(spec_text):
@@ -103,7 +103,7 @@ def check_skills(spec_text):
     for line in spec_text.splitlines():
         low = line.lower()
         if line.startswith("+ ") and "familiar with" not in low and any(t in low for t in FAMILIAR_ONLY):
-            print(f"  note: PyTorch/TensorFlow belong in the \"Familiar with\" skills line, not: {line.strip()}")
+            print(f"  note: PyTorch/TensorFlow/SQL belong in the \"Familiar with\" skills line, not: {line.strip()}")
 
 
 def ask(prompt, default=None, required=True):
