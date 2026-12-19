@@ -17,6 +17,11 @@ Setup (once): `python -m pip install -r generator/requirements.txt`. PDF export 
 2. **Make the documents:** in Claude Code, run the `/apply ...` line it prints. Claude reads the CV,
    every example resume and every cover letter, shows you the drafts, and after your OK writes
    the `.docx` and `.pdf` files.
+   Before building, Claude runs `python generator/jobgen.py check ...` on the drafts. It catches hidden
+   instructions that some postings plant for AI tools ("ignore all previous instructions", "mention a
+   banana"), invisible characters, trap words such as fruits or places, and any word or number that is in
+   none of your example resumes, cover letters or notes. `build` runs the same check and stops on a
+   problem; add words you have checked to `Data/check_allowlist.txt`.
 3. **After you submit:** `python generator/jobgen.py track`
    It asks for the job name and link and adds a row to `Data/Applied_Jobs.xlsx` (close it in Excel first).
 
