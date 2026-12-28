@@ -8,7 +8,7 @@
 # Title points: the best-matching group counts (only one).
 # "long_shot = true": when this is the best-matching group, the job goes on the Long shots tab.
 # "always_long_shot = true": any job whose title matches it goes on the Long shots tab
-#   (so "Postdoctoral Fellow, Bioinformatics" is a long shot even though it matches Bioinformatics).
+#   (so "Policy Analyst, Genomics" is a long shot even though it matches Genomics).
 [[titles]]
 label = "Bioinformatics"
 points = 35
@@ -27,17 +27,16 @@ points = 20
 match = ["scientist", "research scientist", "data scientist", "investigator", "researcher"]
 
 [[titles]]
-label = "Postdoc"
+label = "Postdoc / fellowship"
 points = 25
-always_long_shot = true
-match = ["postdoc*", "post-doc*", "postdoctoral", "post doctoral"]
+match = ["postdoc*", "post-doc*", "postdoctoral", "post doctoral", "fellowship"]
 
 [[titles]]
 label = "Science policy"
 points = 25
 always_long_shot = true
 match = ["policy", "government affairs", "legislative", "regulatory affairs", "program analyst",
-         "program officer", "science advisor", "fellowship"]
+         "program officer", "science advisor"]
 
 [[titles]]
 label = "Science-adjacent"

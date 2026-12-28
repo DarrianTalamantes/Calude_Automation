@@ -50,7 +50,7 @@ LinkedIn and Indeed are not searched because their terms forbid automated search
 1. **First time only:** `python job_finder/find_jobs.py keys` explains how to get the free USAJobs and
    Adzuna keys and saves them in `Data/job_finder_keys.toml`. The search works without them, just with fewer jobs.
 2. **Search:** `python job_finder/find_jobs.py` and pick 1. It opens `Data/Job_Matches/matches_<date>.xlsx`:
-   the **Strong** tab has scores of 70 and up, **Long shots** has 45 to 69 plus postdoc and policy roles.
+   the **Strong** tab has scores of 70 and up, **Long shots** has 45 to 69 plus policy roles.
    Jobs already in `Applied_Jobs.xlsx`, or shown in an earlier search, are left out.
 3. **Make the documents:** `python job_finder/find_jobs.py pick 7` (the `#` column) saves the posting to
    `Data/Job_Descriptions/` and prints the `/apply ...` line to run in Claude Code.
