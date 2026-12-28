@@ -7,10 +7,11 @@ Every fetcher returns a list of job dicts with these keys:
 - full_text: True when description is the whole posting, False when it is only a summary.
 - ids: strings that identify the posting (used to spot jobs already in the tracker).
 
-Only official APIs and public feeds are used. Sites whose terms forbid automated searching
+Only official APIs, public feeds and the public Zintellect catalog are used. Sites whose terms forbid automated searching
 (LinkedIn, Indeed, Glassdoor) are not touched.
 """
 
+import concurrent.futures as cf
 import datetime as dt
 import html
 import json
@@ -20,6 +21,8 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
+
+from scoring import STATES
 
 USER_AGENT = "personal-job-finder/1.0 (single-user job search script)"
 TIMEOUT = 25
@@ -31,19 +34,20 @@ class SourceError(Exception):
 
 # ---------------------------------------------------------------- helpers
 
-def fetch(url, headers=None, as_json=True):
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **(headers or {})})
+def fetch(url, headers=None, as_json=True, data=None):
+    """Read a URL. With data (bytes), send it as a form POST."""
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": USER_AGENT, **(headers or {})})
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            data = r.read()
+            body = r.read()
     except urllib.error.HTTPError as e:
         raise SourceError(f"HTTP {e.code}") from None
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise SourceError(f"could not connect ({getattr(e, 'reason', e)})") from None
     if not as_json:
-        return data
+        return body
     try:
-        return json.loads(data)
+        return json.loads(body)
     except json.JSONDecodeError:
         raise SourceError("reply was not JSON") from None
 
@@ -317,6 +321,74 @@ def adzuna(query, app_id, app_key, max_days_old=30, pages=2):
         if len(results) < 50:
             break
     return jobs
+
+
+# ---------------------------------------------------------------- Zintellect
+
+ZINTELLECT = "https://www.zintellect.com"
+_ZIN_FIELD_RE = re.compile(
+    r'<div class="[^"]*\bform-label">\s*<strong>([^<]*)</strong>\s*</div>\s*<div class="[^"]*">(.*?)'
+    r'(?=<div class="form-group">|<div class="col-lg-3">|<div class="card|<div class="footer|\Z)', re.S)
+_ZIN_PLACE_RE = re.compile(  # "Location: ... located in Ames, Iowa"
+    r"(?i:\blocation)\b[^:\n]{0,40}:[^\n]*?\b((?:[A-Z][\w.'-]+ ){0,2}[A-Z][\w'-]+, (?:"
+    + "|".join([*STATES.values(), *STATES]) + r"))\b")
+
+
+def zintellect(queries):
+    """Government fellowships and research appointments (ORISE / ORAU).
+
+    One source for all the search words, because the same listing matches many of them
+    and each one needs its own page read to get the full posting.
+    """
+    def catalog(q):
+        form = urllib.parse.urlencode({"draw": 1, "start": 0, "length": 1000, "Keyword": q}).encode()
+        return _fetch_retry(f"{ZINTELLECT}/Catalog/Index_DataTableResult", data=form).get("data") or []
+
+    with cf.ThreadPoolExecutor(max_workers=4) as ex:  # go easy on the site
+        rows = {row["referenceCode"]: row for found in ex.map(catalog, queries) for row in found}
+        jobs = [j for j in ex.map(_zintellect_job, rows.values()) if j]
+    if rows and not any(j["full_text"] for j in jobs):
+        raise SourceError("listings were found but none of their pages could be read")
+    return jobs
+
+
+def _fetch_retry(url, **kw):
+    """The site sometimes drops a connection, so try twice."""
+    try:
+        return fetch(url, **kw)
+    except SourceError:
+        return fetch(url, **kw)
+
+
+def _zintellect_job(row):
+    """One catalog row plus its page. None if a PhD holder cannot apply."""
+    url = f"{ZINTELLECT}/Opportunity/Details/{urllib.parse.quote(row['referenceCode'])}"
+    try:
+        page = _fetch_retry(url, as_json=False).decode("utf-8", "replace")
+    except SourceError:
+        page = ""  # still list the job, from the catalog row alone
+    fields = {html.unescape(k).strip(): html_to_text(v) for k, v in _ZIN_FIELD_RE.findall(page)}
+    about = fields.get("Description", "")
+    eligibility = fields.get("Eligibility Requirements", "")
+    degree = re.search(r"Degree:\s*([^\n]+)", eligibility)
+    if degree and "doctoral" not in degree.group(1).lower():
+        return None
+    deadline = fields.get("Application Deadline") or row.get("expirationDate") or ""
+    order = ("Description", "Qualifications", "Eligibility Requirements", "How to Apply")
+    text = "\n\n".join([f"Application deadline: {deadline or 'not listed'}"] +
+                       [f"{k}:\n{fields[k]}" for k in order if fields.get(k)])
+    location = row.get("location") or ""
+    if not location:  # some listings only name the place in the text
+        m = _ZIN_PLACE_RE.search(about)
+        location = m.group(1) if m else ""
+    pay = re.findall(r"\$[\d,]+", fields.get("Stipend", ""))
+    salary = " - ".join(pay[:2]) + (" per month" if pay and "Monthly" in fields["Stipend"] else "")
+    posted = re.sub(r"^(\d\d)-(\d\d)-(\d{4})$", r"\3-\1-\2", row.get("posted") or "")
+    return make_job(
+        source="Zintellect", company=fields.get("Organization") or "Zintellect", title=row.get("title", ""),
+        location=location, work_type=work_type_from(row.get("title", ""), location),
+        salary=salary or salary_from_text(about), url=url, posted=iso_date(posted), description=text,
+        full_text=bool(about), ids={row["referenceCode"]})
 
 
 # ---------------------------------------------------------------- RSS feeds

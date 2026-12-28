@@ -42,7 +42,7 @@ Searches job boards for roles that fit the CV, scores each one, and lists strong
 long shots in a spreadsheet. Code is in `job_finder/`; results go to `Data/Job_Matches/` (never committed).
 
 Sources: the public Greenhouse, Lever and Ashby boards of the companies in `job_finder/companies.toml`,
-Science Careers and Nature Careers feeds, and the USAJobs and Adzuna APIs (both need a free key).
+Science Careers and Nature Careers feeds, Zintellect (government fellowships), and the USAJobs and Adzuna APIs (both need a free key).
 LinkedIn and Indeed are not searched because their terms forbid automated searching.
 
 ### Cheat sheet (Git Bash, from this folder)

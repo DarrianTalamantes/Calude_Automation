@@ -11,7 +11,7 @@ Never commit anything in `Data/`.
 
 1. **Search.** Run `python job_finder/find_jobs.py search --no-open` (add `--show-seen` if the user asked
    to include jobs from earlier searches). It reads the company boards in `job_finder/companies.toml`,
-   Science and Nature Careers, and USAJobs and Adzuna when their keys are set, then writes
+   Science and Nature Careers, Zintellect, and USAJobs and Adzuna when their keys are set, then writes
    `Data/Job_Matches/matches_<date>.xlsx` and a `.json` file with the same name holding every job's full text.
    If it says USAJobs or Adzuna were skipped, tell the user once that `python job_finder/find_jobs.py keys`
    adds the free keys.
@@ -20,6 +20,8 @@ Never commit anything in `Data/`.
    description of the top 8 Strong jobs and the top 6 Long shots. Check each against the CV
    (`python generator/jobgen.py sources` prints it). The score is keyword-based, so use judgment:
    - Say in one line why each one fits, and name the real gaps (years asked for, skills missing).
+   - For Zintellect fellowships, give the application deadline (first line of the description) and any
+     citizenship or degree-date limit.
    - Flag any that the score got wrong, such as a senior role that slipped through, a non-US job,
      or a wet-lab role the keywords made look computational.
    - Never invent experience the CV does not have.

@@ -7,14 +7,14 @@ skip_senior = true                          # drop Senior / Sr. / Staff / Lead /
 # Jobs whose title contains any of these are dropped (teaching and faculty jobs are left out).
 skip_titles = ["professor", "faculty", "department chair", "lecturer", "instructor", "tenure",
                "dean", "clinical laboratory scientist", "clinical lab scientist", "genetic counselor"]
-max_days_old = 30   # ignore older postings from the search sites (company boards only list open jobs, so those are kept)
+max_days_old = 30   # ignore older postings from the search sites (company boards and Zintellect only list open jobs, so those are kept)
 show_seen = false                           # false: hide jobs already shown in an earlier search
 
 [scores]
 strong = 70     # score of 70+ goes on the "Strong" tab
 long_shot = 45  # 45 to 69 goes on the "Long shots" tab; lower is left out
 
-# Search words sent to the keyword-search sources (USAJobs, Adzuna, Science and Nature Careers).
+# Search words sent to the keyword-search sources (USAJobs, Adzuna, Zintellect, Science and Nature Careers).
 # The company job boards in companies.toml are always read in full and scored, so they
 # need no search words.
 [search]
@@ -44,5 +44,6 @@ rss_queries = ["bioinformatics", "genomics", "computational biology", "plant gen
 companies = true     # Greenhouse / Lever / Ashby boards in companies.toml (no key needed)
 science_careers = true   # Science Careers RSS (no key needed)
 nature_careers = true    # Nature Careers RSS (no key needed)
+zintellect = true    # ORISE / ORAU government fellowships on zintellect.com (no key needed); only ones open to PhDs
 usajobs = true       # needs a free key: see "python job_finder/find_jobs.py keys"
 adzuna = true        # needs a free key: see "python job_finder/find_jobs.py keys"

@@ -77,6 +77,8 @@ def build_tasks(settings, keys):
         if src.get(flag, True):
             for q in settings["search"]["rss_queries"]:
                 tasks.append((f"{feed}: {q}", sources.rss, (feed, q)))
+    if src.get("zintellect", True):
+        tasks.append(("Zintellect", sources.zintellect, (settings["search"]["queries"],)))
     if src.get("usajobs", True):
         if keys["usajobs_key"] and keys["usajobs_email"]:
             for q in settings["search"]["queries"]:
@@ -134,8 +136,9 @@ def filter_and_score(jobs, settings, profile, applied, seen):
         if scoring.has_skip_word(job["title"], f.get("skip_titles", [])):
             counts["skipped_title"] += 1
             continue
-        # A job still listed on a company's own board is still open, however old.
-        if job["posted"] and job["posted"] < cutoff and job["source"] not in ("Greenhouse", "Lever", "Ashby"):
+        # A job still listed on a company's own board or on Zintellect is still open, however old.
+        if job["posted"] and job["posted"] < cutoff and \
+                job["source"] not in ("Greenhouse", "Lever", "Ashby", "Zintellect"):
             counts["old"] += 1
             continue
         if applied.contains(job):
